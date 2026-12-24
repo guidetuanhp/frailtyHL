@@ -1,0 +1,51 @@
+# R / RStudio session and editor files
+.Rhistory
+.Rapp.history
+.RData
+.RDataTmp
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Package build, check, and binary outputs
+/*.tar.gz
+/*.tgz
+/*.zip
+/*.Rcheck/
+/*.pdf
+/*.html
+*-Ex.R
+*-Ex.Rout
+*.Rout
+doc/
+Meta/
+library/
+check/
+
+# Compiled C/C++/Fortran objects
+*.o
+*.so
+*.dll
+*.dylib
+*.def
+*.a
+*.lib
+*.exp
+*.exe
+src/*.o
+src/*.so
+src/*.dll
+src/*.dylib
+src/symbols.rds
+
+# Vignette build artifacts
+vignettes/*.html
+vignettes/*.pdf
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*~
+*.swp
