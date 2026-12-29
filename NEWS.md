@@ -4,7 +4,7 @@
 
 * **Native C++17 / RcppEigen / OpenMP backend:**
   - Replaced pure-R iterative solvers with a unified C++17 (`Depends: R (>= 4.3.0)`,
-    `LinkingTo: RcppEigen`) native backend over 12 registered `.Call` entrypoints
+    `LinkingTo: RcppEigen`) native backend over 14 registered `.Call` entrypoints
     (`R_useDynamicSymbols(dll, FALSE)`), with optional OpenMP strip-parallelism
     and safe single-threaded fallback (defaulting to deterministic thread-count
     invariant results).
@@ -25,10 +25,24 @@
   failcode = 2` or `subHazard = 2`) to `hlike.frailty()` so Fine-Gray
   subdistribution hazard frailty models can be fitted directly for any event
   cause `k in 1..m` without manual status recoding.
+* **Bivariate AFT joint survival models (`jmfit`, `RespDist = "AFT"` + `"AFT"`):**
+  Added bivariate log-normal accelerated failure time (AFT) joint models with a
+  shared Gaussian cluster random effect (`fhl_fit_jm_aft`, Hao et al., 2024),
+  returning fixed effects (`F.Est`), dispersion estimates (`D.Est`), cluster
+  random effects and standard errors (`V.Est`, `V.SE`), implied latent
+  log-event-time correlation (`correlation`), h-likelihood/AIC (`h.like`,
+  `aic`), and KKT/boundary optimization diagnostics.
+* **Penalized variable selection for joint AFT models (`jmfit.vs`):** Added
+  `jmfit.vs()` (`fhl_fit_jm_aft_vs`, Hao & Ha, 2026) implementing `"LASSO"`,
+  `"SCAD"`, and `"HL"` variable selection for bivariate AFT joint models with
+  h-likelihood BIC tuning, sandwich covariance (`cov.beta`), optional predictor
+  standardization with original-scale back-transformation (`standardize = TRUE`),
+  configurable intercept penalization (`penalize.intercept`), and automatic
+  LASSO warm-starting for nonconvex penalties (`init = "auto"`).
 * **S3 `print` and `summary` methods:** Registered complete, quiet-by-default
-  `print.*`, `summary.*`, and `print.summary.*` S3 methods for all five model
-  classes (`frailtyHL`, `hlike`, `mlmfit`, `jmfit`, `frailty.vs`). Legacy
-  step-by-step console output during fitting can still be enabled via
+  `print.*`, `summary.*`, and `print.summary.*` S3 methods for all six model
+  classes (`frailtyHL`, `hlike`, `mlmfit`, `jmfit`, `jmfit.vs`, `frailty.vs`).
+  Legacy step-by-step console output during fitting can still be enabled via
   `options(frailtyHL.verbose = TRUE)`.
 * **Nested random-effect terms:** Accepted nested `(1 | g1/g2)` slash terms
   across `frailtyHL()`, `mlmfit()`, and `jmfit()`.
