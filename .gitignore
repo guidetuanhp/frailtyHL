@@ -49,3 +49,14 @@ Desktop.ini
 *.tmp
 *~
 *.swp
+
+# Local research, validation, and debug directories
+KakaoTalk Downloads/
+VS_Joint-AFT_CR-main/
+debug_jm_aft_k3/
+examples_for_prof/
+hao2024_replication/
+hao2024_stage2a_final_validation/
+joint_aft_independent_audit/
+pst2026_jmfit_vs_validation/
+pst2026_replication/

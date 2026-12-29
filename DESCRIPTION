@@ -2,9 +2,16 @@ Package: frailtyHL
 Type: Package
 Title: General Random-Effect Survival Models via Hierarchical Likelihood
 Version: 2.4
-Author: Il Do Ha, Maengseok Noh, Tuan Anh Vu, Youngjo Lee
-Maintainer: Tuan Anh Vu <guidetuanhp@gmail.com>
-Description: Implements h-likelihood estimation procedures for general random-effects (frailty) survival models, including competing-risk models, joint models, and accelerated failure time (AFT) models.
+Authors@R: c(
+    person("Il Do", "Ha", role = "aut"),
+    person("Maengseok", "Noh", role = "aut"),
+    person("Tuan Anh", "Vu", email = "guidetuanhp@gmail.com", role = c("aut", "cre")),
+    person("Youngjo", "Lee", role = "aut")
+  )
+Description: Implements h-likelihood estimation procedures for general
+    random-effects (frailty) survival models, including competing-risk models,
+    joint Cox and accelerated failure time (AFT) models, and penalized variable
+    selection.
 Depends: R (>= 4.3.0), methods, Matrix, survival, cmprsk
 Imports: stats, utils
 LinkingTo: RcppEigen
