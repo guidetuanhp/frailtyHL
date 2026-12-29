@@ -2,8 +2,8 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/guidetuanhp/frailtyHL/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/guidetuanhp/frailtyHL/actions/workflows/R-CMD-check.yaml)
-[![CRAN status](https://www.r-pkg.org/badges/version/frailtyHL)](https://CRAN.R-project.org/package=frailtyHL)
-[![License: GPL (>= 2)](https://img.shields.io/badge/License-GPL%20(%3E%3D%202)-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
+[![CRAN status](https://img.shields.io/cran/v/frailtyHL)](https://CRAN.R-project.org/package=frailtyHL)
+[![License: GPL (>= 2)](https://img.shields.io/badge/License-GPL%20%28%3E%3D%202%29-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
 <!-- badges: end -->
 
 Implements h-likelihood estimation procedures for general random-effects (frailty)
