@@ -1,5 +1,5 @@
 # ==============================================================================
-# Joint Modeling Engine (jointmodeling, jmfit, jmfit2, jmfit3, jmfit_FM)
+# Joint Modeling Engine (jointmodeling, jmfit, jmfit2, jmfit3, jmfit_FM, jmfit_AFT)
 # ==============================================================================
 jointmodeling <- function(
   Model = "mean", RespDist = "gaussian", Link = NULL, LinPred = "constant", RandDist = NULL,
@@ -72,7 +72,7 @@ fhl_validate_jm_component <- function(comp, name = "jm", allowed_resp = NULL) {
     }
     if (!(rd %in% allowed_resp)) {
       if (identical(rd, "AFT") && identical(allowed_resp, "FM")) {
-        stop(sprintf("RespDist = \"AFT\" is not supported for Cox-only '%s' in jmfit(); use RespDist = \"FM\" for Cox frailty submodels or mlmfit() for AFT models", name))
+        stop(sprintf("RespDist = \"AFT\" is not supported for Cox-only '%s' in jmfit(); use RespDist = \"FM\" for Cox frailty submodels, or supply RespDist = \"AFT\" for both submodels", name))
       }
       stop(sprintf("Unsupported RespDist '%s' for '%s' in this joint model", rd, name))
     }
@@ -103,6 +103,23 @@ fhl_align_cluster_Z <- function(Z_ref, Z_other, label1 = "model 1", label2 = "mo
   Z_other[, match(c1, c2), drop = FALSE]
 }
 
+# Resolve modern (jm1, data1, jm2, data2) vs legacy (jm1, jm2, data1, data2)
+fhl_resolve_bivariate_jm <- function(jm1, data, jm2, data2, fn_name = "jmfit") {
+  if (is.data.frame(data) && is.list(jm2) && length(jm2) >= 3L && inherits(jm2[[3L]], "formula")) {
+    if (is.null(data2) || !is.data.frame(data2)) {
+      stop(sprintf("%s requires 'data2' as a data.frame corresponding to 'jm2'", fn_name))
+    }
+    return(list(jm1 = jm1, jm2 = jm2, data1 = data, data2 = data2))
+  }
+  if (is.list(data) && !is.data.frame(data) && length(data) >= 3L && inherits(data[[3L]], "formula")) {
+    if (!is.data.frame(jm2) || is.null(data2) || !is.data.frame(data2)) {
+      stop(sprintf("Legacy %s(jm1, jm2, data1, data2) requires data.frame inputs for both survival datasets", fn_name))
+    }
+    return(list(jm1 = jm1, jm2 = data, data1 = jm2, data2 = data2))
+  }
+  NULL
+}
+
 # ------------------------------------------------------------------------------
 # Joint Modeling Dispatcher (jmfit)
 # ------------------------------------------------------------------------------
@@ -119,17 +136,13 @@ jmfit <- function(jm1, data, jm2 = NULL, data2 = NULL, Maxiter = 200) {
     if (kkk == 3L) return(jmfit3(jm1[[1L]], jm1[[2L]], jm1[[3L]], data[[1L]], data[[2L]], Maxiter, exact.deriv = exact.deriv))
     stop("Unsupported number of joint-modeling components in 'jm1'")
   }
-  if (is.data.frame(data) && is.list(jm2) && length(jm2) >= 3L && inherits(jm2[[3L]], "formula")) {
-    if (is.null(data2) || !is.data.frame(data2)) {
-      stop("jmfit_FM requires 'data2' as a data.frame corresponding to 'jm2'")
+  biv <- fhl_resolve_bivariate_jm(jm1, data, jm2, data2, fn_name = "jmfit")
+  if (!is.null(biv)) {
+    if (identical(attr(biv$jm1, "RespDist", exact = TRUE), "AFT") &&
+        identical(attr(biv$jm2, "RespDist", exact = TRUE), "AFT")) {
+      return(jmfit_AFT(biv$jm1, biv$jm2, biv$data1, biv$data2, Maxiter))
     }
-    return(jmfit_FM(jm1, jm2, data, data2, Maxiter, exact.deriv = exact.deriv))
-  }
-  if (is.list(data) && length(data) >= 3L && inherits(data[[3L]], "formula")) {
-    if (!is.data.frame(jm2) || is.null(data2) || !is.data.frame(data2)) {
-      stop("Legacy jmfit(jm1, jm2, data1, data2) requires data.frame inputs for both survival datasets")
-    }
-    return(jmfit_FM(jm1, data, jm2, data2, Maxiter, exact.deriv = exact.deriv))
+    return(jmfit_FM(biv$jm1, biv$jm2, biv$data1, biv$data2, Maxiter, exact.deriv = exact.deriv))
   }
   stop("Invalid arguments to jmfit(); supply (list(jm1, jm2[, jm3]), list(data_conti, data_surv)) or (jm1, data1, jm2 = jm2, data2 = data2)")
 }
@@ -418,6 +431,221 @@ jmfit_FM <- function(jm1, jm2, data_conti, data_surv, Maxiter = 200,
 }
 
 # ------------------------------------------------------------------------------
+# Bivariate AFT Model Joint Estimator (jmfit_AFT)
+# ------------------------------------------------------------------------------
+fhl_jm_aft_prepare <- function(formula, data, label = "jm", fn_name = "jmfit") {
+  if (!inherits(formula, "formula") || length(formula) < 3L) {
+    stop(sprintf("'%s' formula must be two-sided in %s", label, fn_name))
+  }
+  special <- c("strata", "cluster")
+  fhl_check_no_special_calls(formula, specials = special, fn_name = paste0(fn_name, "()"))
+  bars <- expandSlash(findbars(formula[[3L]]))
+  if (length(bars) != 1L) {
+    stop(sprintf("%s requires exactly one random-effect term '(1 | group)' in '%s'", fn_name, label))
+  }
+  bar <- bars[[1L]]
+  if (!is.numeric(bar[[2L]]) || length(bar[[2L]]) != 1L || bar[[2L]] != 1) {
+    stop(sprintf("Random slopes are not supported in %s ('%s' must use '(1 | group)')", fn_name, label))
+  }
+
+  frame_form <- subbars(formula)
+  fixed_form <- nobars(formula)
+  if (!inherits(fixed_form, "formula")) {
+    fixed_form <- stats::as.formula(substitute(foo ~ 1, list(foo = fixed_form)), env = environment(formula))
+  }
+  environment(fixed_form) <- environment(frame_form) <- environment(formula)
+  mf_terms <- terms(frame_form, special, data = data)
+  mf <- model.frame(mf_terms, data = data, na.action = stats::na.pass, drop.unused.levels = TRUE)
+  if (length(model.offset(mf)) > 0L) stop(sprintf("'offset()' terms are not supported in %s", fn_name))
+  if (length(model.weights(mf)) > 0L) stop(sprintf("'weights' are not supported in %s", fn_name))
+
+  Y <- model.response(mf, "any")
+  stype <- attr(Y, "type")
+  if (!inherits(Y, "Surv") || is.null(ncol(Y)) || ncol(Y) != 2L ||
+      (!is.null(stype) && !identical(stype, "right"))) {
+    stop(sprintf("'%s' response must be a right-censored Surv(time, status) object in %s", label, fn_name))
+  }
+  for (col_k in seq_len(ncol(mf))) {
+    col_v <- mf[[col_k]]
+    if (anyNA(col_v) || (is.numeric(col_v) && any(!is.finite(col_v)))) {
+      stop(sprintf("Missing or non-finite values (NA/NaN/Inf) are not allowed in '%s' inputs in %s", label, fn_name))
+    }
+  }
+
+  y_time <- as.double(Y[, 1L])
+  delta_vec <- as.double(Y[, 2L])
+  mt_fix <- if ("." %in% all.vars(fixed_form)) {
+    re_vars <- setdiff(fhl_re_group_vars(formula), all.vars(fixed_form))
+    drop_nm <- intersect(names(data), re_vars)
+    src_rhs <- if (length(drop_nm) > 0L) data[, setdiff(names(data), drop_nm), drop = FALSE] else data
+    terms(fixed_form, special, data = src_rhs)
+  } else {
+    terms(fixed_form, special, data = data)
+  }
+  sp_fix <- attr(mt_fix, "specials")
+  if (!is.null(sp_fix$cluster) || !is.null(sp_fix$strata)) {
+    stop(sprintf("'cluster()' and 'strata()' terms are not supported in %s", fn_name))
+  }
+  x_mat <- if (!is.empty.model(mt_fix)) model.matrix(mt_fix, mf) else matrix(0.0, nrow(mf), 0L)
+  if (ncol(x_mat) < 1L) {
+    stop(sprintf("%s requires at least one fixed-effect predictor or intercept in '%s' (p >= 1)", fn_name, label))
+  }
+  x_names <- colnames(x_mat)
+  has_icpt <- isTRUE(attr(mt_fix, "intercept") == 1L) ||
+    (!is.null(x_names) && length(x_names) >= 1L && identical(x_names[1L], "(Intercept)"))
+  dimnames(x_mat) <- NULL
+  storage.mode(x_mat) <- "double"
+
+  fhl_validate_surv_data(y_time, delta_vec, x_mat, fn_name = fn_name, require_pos_time = TRUE)
+  fhl_check_lmm_design_rank(x_mat, fn_name = fn_name, has_icpt = has_icpt)
+
+  fac <- fhl_eval_group_factor(bar[[3L]], mf, environment(formula))
+  if (anyNA(fac)) {
+    stop(sprintf("Missing values (NA) are not allowed in random-effect grouping factor in '%s' in %s", label, fn_name))
+  }
+  if (nlevels(fac) < 2L) {
+    stop(sprintf("Random-effect grouping factor in '%s' must have at least 2 levels", label))
+  }
+  list(
+    y = log(y_time),
+    x_mat = x_mat,
+    x_names = x_names,
+    has_icpt = has_icpt,
+    delta = delta_vec,
+    grp = as.integer(fac),
+    levels = levels(fac)
+  )
+}
+
+fhl_jm_aft_setup <- function(jm1, jm2, data1, data2, fn_name = "jmfit") {
+  fhl_validate_jm_component(jm1, "jm1", allowed_resp = "AFT")
+  fhl_validate_jm_component(jm2, "jm2", allowed_resp = "AFT")
+  if (!is.null(jm1[[2L]]) && !identical(jm1[[2L]], "log")) {
+    stop(sprintf("%s requires Link = \"log\" for 'jm1'", fn_name))
+  }
+  if (!is.null(jm2[[2L]]) && !identical(jm2[[2L]], "log")) {
+    stop(sprintf("%s requires Link = \"log\" for 'jm2'", fn_name))
+  }
+  if (!is.data.frame(data1) || !is.data.frame(data2)) {
+    stop(sprintf("%s requires data.frame inputs for both survival datasets", fn_name))
+  }
+
+  p1 <- fhl_jm_aft_prepare(jm1[[3L]], data1, "jm1", fn_name = fn_name)
+  p2 <- fhl_jm_aft_prepare(jm2[[3L]], data2, "jm2", fn_name = fn_name)
+
+  lvl1 <- p1$levels
+  lvl2 <- p2$levels
+  if (length(lvl1) != length(lvl2) || !setequal(lvl1, lvl2)) {
+    stop(sprintf(
+      "Random-effect cluster IDs do not match between jm1 and jm2 (missing in jm2: %d; missing in jm1: %d)",
+      length(setdiff(lvl1, lvl2)), length(setdiff(lvl2, lvl1))
+    ))
+  }
+  list(
+    p1 = p1,
+    p2 = p2,
+    grp1 = p1$grp,
+    grp2 = as.integer(if (identical(lvl1, lvl2)) p2$grp else match(lvl2, lvl1)[p2$grp]),
+    qq = length(lvl1),
+    levels = lvl1
+  )
+}
+
+jmfit_AFT <- function(jm1, jm2, data1, data2, Maxiter = 200) {
+  Maxiter <- fhl_validate_jm_maxiter(Maxiter)
+  prep <- fhl_jm_aft_setup(jm1, jm2, data1, data2, fn_name = "jmfit")
+  p1 <- prep$p1
+  p2 <- prep$p2
+
+  c_fit <- .Call(
+    "fhl_fit_jm_aft",
+    p1$y, p1$x_mat, p1$delta,
+    p2$y, p2$x_mat, p2$delta,
+    prep$grp1, prep$grp2, as.integer(prep$qq), as.integer(Maxiter),
+    PACKAGE = "frailtyHL"
+  )
+  beta_h      <- as.numeric(c_fit[[1L]])
+  se_beh      <- as.numeric(c_fit[[2L]])
+  v_h         <- as.numeric(c_fit[[3L]])
+  se_v        <- as.numeric(c_fit[[4L]])
+  phi1_h      <- as.numeric(c_fit[[5L]])
+  phi2_h      <- as.numeric(c_fit[[6L]])
+  alpha_h     <- as.numeric(c_fit[[7L]])
+  gamma_h     <- as.numeric(c_fit[[8L]])
+  correlation <- as.numeric(c_fit[[9L]])
+  h1          <- as.numeric(c_fit[[10L]])
+  h           <- as.numeric(c_fit[[11L]])
+  p.bvh       <- as.numeric(c_fit[[12L]])
+  cAIC        <- as.numeric(c_fit[[13L]])
+  rAIC        <- as.numeric(c_fit[[14L]])
+  iter                 <- as.integer(c_fit[[15L]])
+  convergence          <- as.numeric(c_fit[[16L]])
+  converged_flag       <- isTRUE(as.integer(c_fit[[17L]]) == 1L)
+  raw_grad_inf         <- as.numeric(c_fit[[18L]])
+  proj_grad_inf        <- as.numeric(c_fit[[19L]])
+  hessian_min_eig      <- as.numeric(c_fit[[20L]])
+  boundary_active      <- as.logical(c_fit[[21L]])
+  names(boundary_active) <- c("log_phi1", "log_phi2", "log_alpha", "gamma")
+  convergence_status   <- as.character(c_fit[[22L]])
+  separation_suspected <- isTRUE(as.logical(c_fit[[23L]]))
+
+  t_value <- beta_h / se_beh
+  p_value <- 2 * pnorm(abs(t_value), lower.tail = FALSE)
+
+  if (!converged_flag) {
+    if (is.finite(proj_grad_inf) && proj_grad_inf < 1e-8 &&
+        is.finite(hessian_min_eig) && hessian_min_eig < -1e-6) {
+      warning(sprintf(
+        "jmfit (AFT) did not converge: first-order stationarity reached (||g_proj||_inf = %s) with unresolved negative curvature (hessian_min_eig = %s)",
+        format(proj_grad_inf, digits = 4), format(hessian_min_eig, digits = 4)
+      ))
+    } else {
+      warning(sprintf("jmfit (AFT) did not converge within %d iterations (final error = %s)",
+                      iter, format(convergence, digits = 4)))
+    }
+  }
+  D.Est <- cbind(phi1_h, phi2_h, alpha_h, gamma_h)
+  if (any(boundary_active)) {
+    conv_note <- if (converged_flag) "converged at boundary (projected KKT satisfied)" else "not converged"
+    warning(sprintf(
+      "jmfit (AFT) hit optimization box boundary on [%s] (%s; ||g_raw||_inf = %s, ||g_proj||_inf = %s); dispersion estimates may reflect box clipping",
+      paste(fhl_jmfit_aft_bound_desc(boundary_active, D.Est), collapse = ", "), conv_note,
+      format(raw_grad_inf, digits = 4), format(proj_grad_inf, digits = 4)
+    ))
+  }
+  if (separation_suspected) {
+    warning("jmfit (AFT) suspects separation or non-existent finite maximizer (extreme coefficient or standard error magnitude)")
+  }
+
+  F.Est <- cbind(beta_h, se_beh, t_value, p_value)
+  colnames(F.Est) <- c("Estimate", "Std. Error", "t_value", "p_value")
+  rownames(F.Est) <- c(p1$x_names, p2$x_names)
+  V.Est <- as.vector(v_h); names(V.Est) <- prep$levels
+  V.SE <- as.vector(se_v); names(V.SE) <- prep$levels
+  h.like <- cbind(h1, h, p.bvh)
+  AIC <- cbind(cAIC, rAIC)
+
+  res <- list(
+    F.Est = F.Est, D.Est = D.Est, V.Est = V.Est, V.SE = V.SE,
+    correlation = correlation,
+    h.like = h.like, aic = AIC,
+    iter = iter, convergence = convergence, converged = converged_flag,
+    convergence_status = convergence_status,
+    boundary_active = boundary_active,
+    hessian_min_eig = hessian_min_eig,
+    raw_grad_inf = raw_grad_inf,
+    proj_grad_inf = proj_grad_inf,
+    separation_suspected = separation_suspected,
+    model = "Joint Model (Bivariate Survival AFT)",
+    formulas = list(survival1 = jm1[[3L]], survival2 = jm2[[3L]]),
+    submodel_p = c(survival1 = ncol(p1$x_mat), survival2 = ncol(p2$x_mat))
+  )
+  class(res) <- "jmfit"
+  if (fhl_is_verbose()) print(res)
+  res
+}
+
+# ------------------------------------------------------------------------------
 # S3 Print and Summary Methods for jmfit Objects
 # ------------------------------------------------------------------------------
 fhl_jmfit_split_fe <- function(F.Est, submodel_p) {
@@ -429,11 +657,7 @@ fhl_jmfit_split_fe <- function(F.Est, submodel_p) {
   offset <- 0L
   for (k in seq_along(submodel_p)) {
     pk <- as.integer(submodel_p[k])
-    if (pk > 0L) {
-      out[[k]] <- F.Est[(offset + 1L):(offset + pk), , drop = FALSE]
-    } else {
-      out[[k]] <- F.Est[0L, , drop = FALSE]
-    }
+    out[[k]] <- if (pk > 0L) F.Est[(offset + 1L):(offset + pk), , drop = FALSE] else F.Est[0L, , drop = FALSE]
     offset <- offset + pk
   }
   out
@@ -450,9 +674,52 @@ fhl_jmfit_submodel_label <- function(nm, idx) {
   )
 }
 
-print.jmfit <- function(x, digits = 5, ...) {
-  title <- if (!is.null(x$model)) x$model else "Joint Model"
-  cat(title, "\n", sep = "")
+fhl_v_summary <- function(v_vec) {
+  v_fin <- if (!is.null(v_vec)) v_vec[is.finite(v_vec)] else numeric(0L)
+  if (length(v_fin) == 0L) return(NULL)
+  c(
+    Min.   = min(v_fin),
+    Median = stats::median(v_fin),
+    Mean   = mean(v_fin),
+    SD     = if (length(v_fin) > 1L) stats::sd(v_fin) else NA_real_,
+    Max.   = max(v_fin)
+  )
+}
+
+fhl_jmfit_aft_bound_desc <- function(boundary_active, D.Est = NULL) {
+  idx <- which(boundary_active)
+  act <- if (!is.null(names(boundary_active))) names(boundary_active)[idx] else as.character(idx)
+  if (length(act) == 0L || is.null(D.Est) || NROW(D.Est) < 1L || NCOL(D.Est) < 4L) return(act)
+  d1 <- as.numeric(D.Est[1L, 1L:4L])
+  eta <- c(log_phi1 = NA_real_, log_phi2 = NA_real_, log_alpha = NA_real_, gamma = d1[4L])
+  pos <- which(is.finite(d1[1L:3L]) & d1[1L:3L] > 0)
+  eta[pos] <- log(d1[pos])
+  lim <- c(log_phi1 = 16, log_phi2 = 16, log_alpha = 16, gamma = 20)
+  vapply(act, function(nm) {
+    e <- eta[nm]; L <- lim[nm]
+    if (is.finite(e) && is.finite(L)) sprintf("%s (%s bound %+.0f)", nm, if (e <= 0) "lower" else "upper", if (e <= 0) -L else L) else nm
+  }, character(1L), USE.NAMES = FALSE)
+}
+
+fhl_jmfit_print_diagnostics <- function(x) {
+  has_bound <- !is.null(x$boundary_active) && isTRUE(any(x$boundary_active))
+  has_issue <- isFALSE(x$converged) || has_bound || isTRUE(x$separation_suspected)
+  if (!has_issue) return(invisible(NULL))
+
+  if (!is.null(x$convergence_status) && length(x$convergence_status) == 1L && nzchar(x$convergence_status)) {
+    cat("Status: ", x$convergence_status, "\n", sep = "")
+  }
+  if (has_bound) {
+    cat("Active bounds: ", paste(fhl_jmfit_aft_bound_desc(x$boundary_active, x$D.Est), collapse = ", "), "\n", sep = "")
+  }
+  if (isTRUE(x$separation_suspected)) {
+    cat("Separation suspected: TRUE\n")
+  }
+  invisible(NULL)
+}
+
+fhl_jmfit_print_body <- function(x, digits = 5, show_hlike = TRUE, show_aic = TRUE,
+                                 show_v_line = TRUE, show_diag = TRUE) {
   if (!is.null(x$formulas) && length(x$formulas) > 0L) {
     fnms <- names(x$formulas)
     for (k in seq_along(x$formulas)) {
@@ -469,8 +736,13 @@ print.jmfit <- function(x, digits = 5, ...) {
     }
     cat("Iterations: ", as.integer(x$iter), " (", st, conv_txt, ")\n", sep = "")
   }
+  if (isTRUE(show_diag)) fhl_jmfit_print_diagnostics(x)
   cat("\nEstimates for fixed effects:\n")
-  fe_blocks <- fhl_jmfit_split_fe(x$F.Est, x$submodel_p)
+  fe_blocks <- if (!is.null(x$submodels) && length(x$submodels) > 0L) {
+    x$submodels
+  } else {
+    fhl_jmfit_split_fe(x$F.Est, x$submodel_p)
+  }
   if (!is.null(fe_blocks)) {
     bnms <- names(fe_blocks)
     for (k in seq_along(fe_blocks)) {
@@ -489,15 +761,22 @@ print.jmfit <- function(x, digits = 5, ...) {
     cat("\nEstimates for dispersion parameters:\n")
     print(round(x$D.Est, digits = digits))
   }
-  if (!is.null(x$h.like)) {
+  if (!is.null(x$correlation) && length(x$correlation) == 1L) {
+    corr_val <- x$correlation
+    if (is.finite(corr_val) && abs(corr_val) < 0.5 * 10^(-digits)) corr_val <- 0
+    cat("\nCorrelation between latent log event times: ",
+        if (is.finite(corr_val)) sprintf("%.*f", digits, corr_val) else format(corr_val),
+        "\n", sep = "")
+  }
+  if (isTRUE(show_hlike) && !is.null(x$h.like)) {
     cat("\nLikelihood:\n")
     print(round(x$h.like, digits = digits))
   }
-  if (!is.null(x$aic)) {
+  if (isTRUE(show_aic) && !is.null(x$aic)) {
     cat("\nAIC:\n")
     print(round(x$aic, digits = digits))
   }
-  if (!is.null(x$V.Est) && length(x$V.Est) > 0L) {
+  if (isTRUE(show_v_line) && !is.null(x$V.Est) && length(x$V.Est) > 0L) {
     v_fin <- x$V.Est[is.finite(x$V.Est)]
     if (length(v_fin) > 0L) {
       m_v <- mean(v_fin)
@@ -509,23 +788,17 @@ print.jmfit <- function(x, digits = 5, ...) {
       ))
     }
   }
+  invisible(NULL)
+}
+
+print.jmfit <- function(x, digits = 5, ...) {
+  title <- if (!is.null(x$model)) x$model else "Joint Model"
+  cat(title, "\n", sep = "")
+  fhl_jmfit_print_body(x, digits = digits)
   invisible(x)
 }
 
 summary.jmfit <- function(object, ...) {
-  v_vec <- object$V.Est
-  v_fin <- if (!is.null(v_vec)) v_vec[is.finite(v_vec)] else numeric(0L)
-  v_sum <- if (length(v_fin) > 0L) {
-    c(
-      Min.   = min(v_fin),
-      Median = stats::median(v_fin),
-      Mean   = mean(v_fin),
-      SD     = if (length(v_fin) > 1L) stats::sd(v_fin) else NA_real_,
-      Max.   = max(v_fin)
-    )
-  } else {
-    NULL
-  }
   ans <- list(
     model       = if (!is.null(object$model)) object$model else "Joint Model",
     formulas    = object$formulas,
@@ -535,60 +808,25 @@ summary.jmfit <- function(object, ...) {
     F.Est       = object$F.Est,
     submodels   = fhl_jmfit_split_fe(object$F.Est, object$submodel_p),
     D.Est       = object$D.Est,
+    correlation = object$correlation,
     h.like      = object$h.like,
     aic         = object$aic,
-    n_clusters  = length(v_vec),
-    v_summary   = v_sum
+    n_clusters  = length(object$V.Est),
+    v_summary   = fhl_v_summary(object$V.Est),
+    V.SE        = object$V.SE
   )
+  diag_fields <- c("convergence_status", "boundary_active", "hessian_min_eig",
+                   "raw_grad_inf", "proj_grad_inf", "separation_suspected")
+  for (dfld in diag_fields) {
+    if (!is.null(object[[dfld]])) ans[[dfld]] <- object[[dfld]]
+  }
   class(ans) <- "summary.jmfit"
   ans
 }
 
 print.summary.jmfit <- function(x, digits = 5, ...) {
   cat(x$model, "\n", sep = "")
-  if (!is.null(x$formulas) && length(x$formulas) > 0L) {
-    fnms <- names(x$formulas)
-    for (k in seq_along(x$formulas)) {
-      lbl <- if (!is.null(fnms)) fhl_jmfit_submodel_label(fnms[k], k) else sprintf("Submodel %d", k)
-      cat("  ", lbl, ": ", deparse1(x$formulas[[k]]), "\n", sep = "")
-    }
-  }
-  if (!is.null(x$iter)) {
-    st <- if (isTRUE(x$converged)) "converged" else "did not converge"
-    conv_txt <- if (!is.null(x$convergence) && is.finite(x$convergence)) {
-      paste0(", err = ", format(x$convergence, digits = 4))
-    } else {
-      ""
-    }
-    cat("Iterations: ", as.integer(x$iter), " (", st, conv_txt, ")\n", sep = "")
-  }
-  cat("\nEstimates for fixed effects:\n")
-  if (!is.null(x$submodels) && length(x$submodels) > 0L) {
-    bnms <- names(x$submodels)
-    for (k in seq_along(x$submodels)) {
-      cat("  ", fhl_jmfit_submodel_label(bnms[k], k), ":\n", sep = "")
-      if (NROW(x$submodels[[k]]) > 0L) {
-        print(round(x$submodels[[k]], digits = digits))
-      } else {
-        cat("  (no fixed effects)\n")
-      }
-      if (k < length(x$submodels)) cat("\n")
-    }
-  } else if (!is.null(x$F.Est)) {
-    print(round(x$F.Est, digits = digits))
-  }
-  if (!is.null(x$D.Est)) {
-    cat("\nEstimates for dispersion parameters:\n")
-    print(round(x$D.Est, digits = digits))
-  }
-  if (!is.null(x$h.like)) {
-    cat("\nLikelihood:\n")
-    print(round(x$h.like, digits = digits))
-  }
-  if (!is.null(x$aic)) {
-    cat("\nAIC:\n")
-    print(round(x$aic, digits = digits))
-  }
+  fhl_jmfit_print_body(x, digits = digits, show_v_line = FALSE)
   if (!is.null(x$v_summary)) {
     cat(sprintf("\nRandom effects (V.Est, %d clusters):\n", as.integer(x$n_clusters)))
     print(round(x$v_summary, digits = digits))
