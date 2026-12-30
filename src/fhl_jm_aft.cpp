@@ -824,6 +824,11 @@ private:
         const Eigen::Vector4d &dir, bool strict_inc, double inner_tol,
         Eigen::Vector4d &eta_acc, double &f_acc
     ) {
+        bool fm_cur[4];
+        const double grad_inf_cur = project_grad(eta, g_cur, fm_cur).lpNorm<Eigen::Infinity>();
+        const double f_scale = 1.0 + std::fabs(f_cur);
+        // Near convergence, sub-ULP / inner-tol noise in p.bvh can mask tiny true increases.
+        const double f_tol = 1e-11 * f_scale;
         double step = 1.0;
         for (int ls = 0; ls < 30; ++ls, step *= 0.5) {
             const Eigen::Vector4d eta_try = clamp_eta(eta + step * dir);
@@ -833,10 +838,23 @@ private:
             if (!strict_inc && slope <= 0.0) continue;
             b_try_out = beta; v_try_out = v;
             double f_try = 0.0;
-            if (eval_profile_and_grad(eta_try, b_try_out, v_try_out, inner_tol, false, f_try, nullptr, nullptr, nullptr) &&
-                (strict_inc ? (f_try > f_cur + 1e-12) : (f_try >= f_cur + 1e-4 * slope))) {
+            if (!eval_profile_and_grad(eta_try, b_try_out, v_try_out, inner_tol, false, f_try, nullptr, nullptr, nullptr)) {
+                continue;
+            }
+            if (strict_inc ? (f_try > f_cur + 1e-12) : (f_try >= f_cur + 1e-4 * slope)) {
                 eta_acc = eta_try; f_acc = f_try;
                 return true;
+            }
+            if (!strict_inc && slope <= 1e-7 * f_scale && f_try >= f_cur - f_tol) {
+                Eigen::Vector4d g_try;
+                double f_g = f_try;
+                if (eval_profile_and_grad(eta_try, b_try_out, v_try_out, inner_tol, true, f_g, &g_try, nullptr, nullptr)) {
+                    bool fm_try[4];
+                    if (project_grad(eta_try, g_try, fm_try).lpNorm<Eigen::Infinity>() < grad_inf_cur) {
+                        eta_acc = eta_try; f_acc = f_g;
+                        return true;
+                    }
+                }
             }
         }
         return false;
