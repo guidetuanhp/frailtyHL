@@ -36,16 +36,16 @@ An object of class \code{"jmfit"} containing fixed-effect estimates
 (\code{F.Est}), dispersion estimates (\code{D.Est}), cluster random-effect
 estimates (\code{V.Est}), convergence metadata (\code{iter},
 \code{convergence}, \code{converged}), and model metadata (\code{model},
-\code{formulas}, \code{submodel_p}). Bivariate survival models additionally
-return \code{h.like} and \code{aic}; bivariate AFT models
-(\code{RespDist = "AFT"} + \code{"AFT"}) also return cluster random-effect
+\code{formulas}, \code{submodel_p}). Bivariate survival models also
+return \code{h.like} and \code{aic}. Bivariate AFT models
+(\code{RespDist = "AFT"} + \code{"AFT"}) further include cluster random-effect
 standard errors (\code{V.SE}), the implied correlation between latent log
 event times (\code{correlation}), and optimization diagnostics
 (\code{convergence_status}, \code{boundary_active}, \code{raw_grad_inf},
 \code{proj_grad_inf}, \code{hessian_min_eig}, and \code{separation_suspected}).
 }
 \seealso{
-\code{\link{jointmodeling}}, \code{\link{jmfit.vs}}
+\code{\link{jointmodeling}}
 }
 \references{
 Ha, I. D., Jeong, J., and Lee, Y. (2017). \emph{Statistical Modelling of

@@ -86,14 +86,6 @@ SEXP fhl_fit_jm_aft(
     SEXP grp1_s, SEXP grp2_s, SEXP qq_s, SEXP maxiter_s
 );
 
-SEXP fhl_fit_jm_aft_vs(
-    SEXP y1_s, SEXP X1_s, SEXP del1_s,
-    SEXP y2_s, SEXP X2_s, SEXP del2_s,
-    SEXP grp1_s, SEXP grp2_s, SEXP qq_s,
-    SEXP pen_type_s, SEXP lambda_s, SEXP pen_param_s, SEXP pen_mask_s,
-    SEXP init_beta_s, SEXP init_v_s, SEXP init_theta_s, SEXP control_s
-);
-
 /* Variable Selection in Cox Frailty Models */
 SEXP fhl_fit_vs_1re(
     SEXP X_s, SEXP B_s, SEXP Z_list_s, SEXP v_list_s,

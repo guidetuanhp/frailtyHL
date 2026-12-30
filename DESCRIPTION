@@ -11,7 +11,7 @@ Authors@R: c(
 Description: Implements h-likelihood estimation procedures for general
     random-effects (frailty) survival models, including competing-risk models,
     joint Cox and accelerated failure time (AFT) models, and penalized variable
-    selection.
+    selection for frailty models.
 Depends: R (>= 4.3.0), methods, Matrix, survival, cmprsk
 Imports: stats, utils
 LinkingTo: RcppEigen

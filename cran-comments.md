@@ -1,33 +1,31 @@
-## CRAN Update Submission: frailtyHL 2.4 (updating CRAN 2.3)
+## CRAN update submission: frailtyHL 2.4 (updating CRAN 2.3)
 
 This submission updates `frailtyHL` from CRAN version `2.3` to `2.4`:
 
-* **Maintainer change:** Maintainership is transferring from
-  `Maengseok Noh <msnoh@pknu.ac.kr>` to `Tuan Anh Vu <guidetuanhp@gmail.com>`.
-  The previous maintainer (`msnoh@pknu.ac.kr`) is aware of this transfer and will
-  confirm the handover by email as required by CRAN policy.
-* **Native C++17 / RcppEigen / OpenMP backend:** Replaces the pure-R iterative
-  loops with 14 registered C++17 `.Call` routines (including `fhl_fit_jm_aft`
-  and `fhl_fit_jm_aft_vs`; `LinkingTo: RcppEigen`, `Depends: R (>= 4.3.0)`,
-  optional OpenMP with deterministic fallback and no compiler diagnostic pragmas
+* Maintainer transfer from `Maengseok Noh <msnoh@pknu.ac.kr>` to
+  `Tuan Anh Vu <guidetuanhp@gmail.com>`. The previous maintainer
+  (`msnoh@pknu.ac.kr`) knows about this transfer and will confirm the handover
+  by email per CRAN policy.
+* Native C++17 / RcppEigen / OpenMP backend: replaces the pure-R iterative
+  loops with 13 registered C++17 `.Call` routines (including `fhl_fit_jm_aft`;
+  `LinkingTo: RcppEigen`, `Depends: R (>= 4.3.0)`, optional OpenMP with a
+  deterministic single-threaded fallback and no compiler diagnostic pragmas
   or forbidden C/C++ entry points).
-* **New features:** Bivariate log-normal AFT joint survival models (`jmfit()`
-  with `RespDist = "AFT"` + `"AFT"`), penalized variable selection for joint AFT
-  models (`jmfit.vs()` supporting LASSO, SCAD, and HL penalties), stratified Cox
-  frailty models (`strata()` across Normal, Gamma, and AR(1) with Breslow
-  baseline hazards), direct Fine-Gray subhazard cause selection (`failcode` /
-  integer `subHazard`), multilevel AFT `HL(1,1)` (`mord = 1`), nested
-  `(1 | g1/g2)` random effects, opt-in exact implicit profile/PREML derivatives
-  (via `options(frailtyHL.exact.deriv = TRUE)`, defaulting to `FALSE` for
-  backward compatibility with published monograph estimates), and complete S3
-  `print` / `summary` / `print.summary` methods across all six model classes.
-* **Bug fixes & validation:** Fixes the `2.3` `jmfit3` indexing bug, `varfixed = TRUE`
-  numeric `RandCoef` handling, `AR1` `v_h` ordering on unsorted counting-process
-  data, `p_value` tail cancellation in `mlmfit`/`jmfit`, `Hinv_u` in Gamma
-  frailty, `hlike.frailty` LRT scaling and SPD projection, and adds strict
-  input/design-rank validation across all estimators.
-* **License update:** Updated `License` from `Unlimited` (in CRAN `2.3`) to
-  standard OSI-approved `GPL (>= 2)`.
+* New features: bivariate log-normal AFT joint survival models (`jmfit()` with
+  `RespDist = "AFT"` + `"AFT"`), stratified Cox frailty models (`strata()`
+  across Normal, Gamma, and AR(1) with Breslow baseline hazards), direct
+  Fine-Gray subhazard cause selection (`failcode` / integer `subHazard`),
+  multilevel AFT `HL(1,1)` (`mord = 1`), nested `(1 | g1/g2)` random effects,
+  opt-in exact implicit profile/PREML derivatives via
+  `options(frailtyHL.exact.deriv = TRUE)` (defaulting to `FALSE` to match
+  published monograph estimates), and S3 `print`, `summary`, and
+  `print.summary` methods across all five model classes.
+* Bug fixes and validation: fixes the `2.3` `jmfit3` indexing bug,
+  `varfixed = TRUE` numeric `RandCoef` handling, `AR1` `v_h` ordering on
+  unsorted counting-process data, `p_value` tail cancellation in `mlmfit` and
+  `jmfit`, `Hinv_u` in Gamma frailty, and `hlike.frailty` LRT scaling and SPD
+  projection, and adds input and design-rank validation across all estimators.
+* License changed from `Unlimited` (in CRAN `2.3`) to `GPL (>= 2)`.
 
 ## Test environments
 
@@ -52,9 +50,9 @@ All remaining checks pass `OK`, including:
 
 * `checking pragmas in C/C++ headers and code ... OK` (`tools:::.check_pragmas`: 0)
 * `checking compiled code ... OK` (0 compiler warnings from `frailtyHL` sources/headers)
-* `checking examples ... OK` (`frailtyHL-package` 0.02s, `frailtyHL` 0.12s, `jmfit` 0.03s, `jmfit.vs` 0.06s)
-* `checking tests ... [33s] OK` (13/13 test scripts pass; OpenMP capped at <= 2 threads via `OMP_THREAD_LIMIT=2`)
-* `checking PDF version of manual ... OK` (19-page manual built cleanly via `R CMD Rd2pdf --batch --no-preview`)
+* `checking examples ... OK` (`frailtyHL-package`, `frailtyHL`, `jmfit`)
+* `checking tests ... OK` (12/12 test scripts pass; OpenMP capped at <= 2 threads via `OMP_THREAD_LIMIT=2`)
+* `checking PDF version of manual ... OK` (built cleanly via `R CMD Rd2pdf --batch --no-preview`)
 
 ## Reverse dependencies
 

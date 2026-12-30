@@ -15,7 +15,7 @@ assert_err <- function(expr, pattern = NULL) {
   if (!isTRUE(ok)) stop("Expected error was not raised")
 }
 
-# 1. Verify the 14 registered .Call entrypoints
+# 1. Verify the 13 registered .Call entrypoints
 dll_info <- getDLLRegisteredRoutines("frailtyHL")
 call_names <- sort(names(dll_info[[".Call"]]))
 expected_calls <- sort(c(
@@ -30,12 +30,11 @@ expected_calls <- sort(c(
   "fhl_fit_jm_cox2",
   "fhl_fit_jm_frailty",
   "fhl_fit_jm_aft",
-  "fhl_fit_jm_aft_vs",
   "fhl_fit_vs_1re",
   "fhl_fit_vs_2re"
 ))
 stopifnot(
-  length(call_names) == 14L,
+  length(call_names) == 13L,
   identical(call_names, expected_calls)
 )
 
@@ -162,27 +161,7 @@ assert_err(
   "positive definite"
 )
 
-# 5. Native jmfit.vs grid search: multi-point grid matches single-point optimum
-data(bladder, package = "frailtyHL")
-bl_vs <- subset(bladder, surtime > 0)
-bl_vs$ev1 <- as.integer(bl_vs$status == 1L)
-bl_vs$ev2 <- as.integer(bl_vs$status == 2L)
-jm_vs1 <- jointmodeling("mean", "AFT", "log", Surv(surtime, ev1) ~ CHEMO + AGE + SEX + (1 | center), "gaussian")
-jm_vs2 <- jointmodeling("mean", "AFT", "log", Surv(surtime, ev2) ~ CHEMO + AGE + SEX + (1 | center), "gaussian")
-invisible(capture.output({
-  jmvs_grid <- jmfit.vs(jm_vs1, bl_vs, jm2 = jm_vs2, data2 = bl_vs,
-                        penalty = "LASSO", lambda = c(0, 0.005, 0.01, 0.02))
-  jmvs_pt <- jmfit.vs(jm_vs1, bl_vs, jm2 = jm_vs2, data2 = bl_vs,
-                      penalty = "LASSO", lambda = jmvs_grid$lambda.opt)
-}))
-stopifnot(
-  max(abs(jmvs_grid$F.Est[, "Estimate"] - jmvs_pt$F.Est[, "Estimate"])) <= 1e-12,
-  max(abs(jmvs_grid$F.Est[, "Std. Error"] - jmvs_pt$F.Est[, "Std. Error"])) <= 1e-12,
-  max(abs(jmvs_grid$D.Est - jmvs_pt$D.Est)) <= 1e-12,
-  abs(jmvs_grid$BIC - jmvs_pt$BIC) <= 1e-12
-)
-
-# 6. Lexical scoping in frailtyHL formula evaluation
+# 5. Lexical scoping in frailtyHL formula evaluation
 run_scoped_cox <- function() {
   local_df <- kidney[1:40, ]
   frailtyHL(Surv(time, status) ~ sex + age + (1 | id), data = local_df,

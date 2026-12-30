@@ -25,7 +25,6 @@ static const R_CallMethodDef fhl_calls[] = {
     FHL_CALL_ENTRY("fhl_fit_jm_cox2",         fhl_fit_jm_cox2,         20),
     FHL_CALL_ENTRY("fhl_fit_jm_frailty",      fhl_fit_jm_frailty,      17),
     FHL_CALL_ENTRY("fhl_fit_jm_aft",          fhl_fit_jm_aft,          10),
-    FHL_CALL_ENTRY("fhl_fit_jm_aft_vs",       fhl_fit_jm_aft_vs,       17),
 
     /* Variable Selection */
     FHL_CALL_ENTRY("fhl_fit_vs_1re",          fhl_fit_vs_1re,          12),

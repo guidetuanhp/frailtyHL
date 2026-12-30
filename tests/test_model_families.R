@@ -4,7 +4,7 @@ library(cmprsk)
 library(frailtyHL)
 
 # 1. Public export surface check
-expected_exports <- c("frailtyHL", "jointmodeling", "hlike.frailty", "jmfit", "jmfit.vs", "frailty.vs", "mlmfit", "CmpRsk", "summary.frailtyHL")
+expected_exports <- c("frailtyHL", "jointmodeling", "hlike.frailty", "jmfit", "frailty.vs", "mlmfit", "CmpRsk", "summary.frailtyHL")
 stopifnot(identical(sort(getNamespaceExports("frailtyHL")), sort(expected_exports)))
 
 # 2. All (RandDist, mord, dord) Cox models + schema + summary method
