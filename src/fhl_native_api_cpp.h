@@ -55,6 +55,13 @@ SEXP fhl_fit_aft_2re(
     SEXP delta_s, SEXP beta_h0_s, SEXP v_h0_s, SEXP maxiter_s
 );
 
+SEXP fhl_fit_aft_vs(
+    SEXP y_s, SEXP X_s, SEXP delta_s,
+    SEXP re1_s, SEXP q1_s, SEXP re2_s, SEXP q2_s,
+    SEXP pen_type_s, SEXP lambda_s, SEXP pen_param_s, SEXP pen_mask_s,
+    SEXP init_beta_s, SEXP init_v_s, SEXP init_theta_s, SEXP control_s
+);
+
 /* Joint Models */
 SEXP fhl_fit_jm_cox1(
     SEXP y1_s, SEXP X1_s, SEXP Z1_s,

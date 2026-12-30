@@ -19,6 +19,7 @@ static const R_CallMethodDef fhl_calls[] = {
     /* Mixed-Effects AFT Models */
     FHL_CALL_ENTRY("fhl_fit_aft_1re",         fhl_fit_aft_1re,          8),
     FHL_CALL_ENTRY("fhl_fit_aft_2re",         fhl_fit_aft_2re,         10),
+    FHL_CALL_ENTRY("fhl_fit_aft_vs",          fhl_fit_aft_vs,          15),
 
     /* Joint Models */
     FHL_CALL_ENTRY("fhl_fit_jm_cox1",         fhl_fit_jm_cox1,         13),

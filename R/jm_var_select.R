@@ -55,7 +55,7 @@ jmfit.vs <- function(
   Maxiter = 200
 ) {
   if (is.null(jm2)) {
-    stop("jmfit.vs requires two jointmodeling(..., RespDist = \"AFT\") submodels and two data.frames")
+    stop("jmfit.vs requires two jointmodeling(..., RespDist = \"AFT\") submodels and two data.frames; for single-endpoint AFT variable selection, use mlmfit.vs(jm1, data, ...)")
   }
   biv <- fhl_resolve_bivariate_jm(jm1, data, jm2, data2, fn_name = "jmfit.vs")
   if (is.null(biv)) {

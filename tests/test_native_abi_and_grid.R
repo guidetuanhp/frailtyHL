@@ -15,7 +15,7 @@ assert_err <- function(expr, pattern = NULL) {
   if (!isTRUE(ok)) stop("Expected error was not raised")
 }
 
-# 1. Verify the 14 registered .Call entrypoints
+# 1. Verify the 15 registered .Call entrypoints
 dll_info <- getDLLRegisteredRoutines("frailtyHL")
 call_names <- sort(names(dll_info[[".Call"]]))
 expected_calls <- sort(c(
@@ -26,6 +26,7 @@ expected_calls <- sort(c(
   "fhl_fit_subhazard_null",
   "fhl_fit_aft_1re",
   "fhl_fit_aft_2re",
+  "fhl_fit_aft_vs",
   "fhl_fit_jm_cox1",
   "fhl_fit_jm_cox2",
   "fhl_fit_jm_frailty",
@@ -35,7 +36,7 @@ expected_calls <- sort(c(
   "fhl_fit_vs_2re"
 ))
 stopifnot(
-  length(call_names) == 14L,
+  length(call_names) == 15L,
   identical(call_names, expected_calls)
 )
 

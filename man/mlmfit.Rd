@@ -32,3 +32,6 @@ All observations are included by default.}
   \item{digits}{numeric, number of digits for printing; default=5.}
   \item{...}{further arguments passed to or from other methods.}
 }
+\seealso{
+\code{\link{mlmfit.vs}}, \code{\link{jointmodeling}}, \code{\link{jmfit.vs}}
+}

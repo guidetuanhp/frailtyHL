@@ -4,7 +4,7 @@
 
 * **Native C++17 / RcppEigen / OpenMP backend:**
   - Replaced pure-R iterative solvers with a unified C++17 (`Depends: R (>= 4.3.0)`,
-    `LinkingTo: RcppEigen`) native backend over 14 registered `.Call` entrypoints
+    `LinkingTo: RcppEigen`) native backend over 15 registered `.Call` entrypoints
     (`R_useDynamicSymbols(dll, FALSE)`), with optional OpenMP strip-parallelism
     and safe single-threaded fallback (defaulting to deterministic thread-count
     invariant results).
@@ -39,9 +39,15 @@
   standardization with original-scale back-transformation (`standardize = TRUE`),
   configurable intercept penalization (`penalize.intercept`), and automatic
   LASSO warm-starting for nonconvex penalties (`init = "auto"`).
+* **Penalized variable selection for univariate and multilevel AFT models (`mlmfit.vs`):**
+  Added `mlmfit.vs()` (`fhl_fit_aft_vs`, Park & Ha, 2019) implementing `"LASSO"`,
+  `"SCAD"`, and `"HL"` variable selection for 1-RE and 2-RE (nested and crossed)
+  log-normal AFT random-effect models with h-likelihood BIC tuning, sandwich
+  covariance (`cov.beta`), optional predictor standardization (`standardize`),
+  and configurable intercept penalization (`penalize.intercept`).
 * **S3 `print` and `summary` methods:** Registered complete, quiet-by-default
-  `print.*`, `summary.*`, and `print.summary.*` S3 methods for all six model
-  classes (`frailtyHL`, `hlike`, `mlmfit`, `jmfit`, `jmfit.vs`, `frailty.vs`).
+  `print.*`, `summary.*`, and `print.summary.*` S3 methods for all seven model
+  classes (`frailtyHL`, `hlike`, `mlmfit`, `mlmfit.vs`, `jmfit`, `jmfit.vs`, `frailty.vs`).
   Legacy step-by-step console output during fitting can still be enabled via
   `options(frailtyHL.verbose = TRUE)`.
 * **Nested random-effect terms:** Accepted nested `(1 | g1/g2)` slash terms

@@ -59,7 +59,7 @@ names per submodel (\code{selected}), inner-Hessian indefiniteness indicator
 (\code{inner.indef}), and convergence/model metadata.
 }
 \seealso{
-\code{\link{jmfit}}, \code{\link{jointmodeling}}, \code{\link{frailty.vs}}
+\code{\link{jmfit}}, \code{\link{mlmfit.vs}}, \code{\link{jointmodeling}}, \code{\link{frailty.vs}}
 }
 \references{
 Hao, L., and Ha, I. D. (2026). Penalized Variable Selection for Joint AFT
