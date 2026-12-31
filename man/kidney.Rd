@@ -28,7 +28,7 @@ removed for other reasons, in which case the observation is censored.
 McGilchrist, C. A. and Aisbett, C. W. (1991). Regression with frailty in survival analysis. Biometrics,
 47, 461-466.
 
-Therneasu, T. (2012). survival: survival analysis, including penalised likelihood. http://CRAN.Rproject.
-org/package=survival. R pakcage version 2.36-14.
+Therneau, T. M. (2026). A Package for Survival Analysis in R. R package version 3.8-13.
+\url{https://CRAN.R-project.org/package=survival}.
 }
 

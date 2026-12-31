@@ -30,6 +30,6 @@ Ha, I. D., Noh, M. and Lee, Y. (2017). H-likelihood approach for joint modelling
 Biometrical Journal, 59, 1122--1143.
 
 Ha, I. D., Jeong, J.-H. and Lee, Y. (2017). Statistical modelling of survival data with
-random effects: h-likelihood approach. Springer, in press.
+random effects: h-likelihood approach. Springer.
 }
 

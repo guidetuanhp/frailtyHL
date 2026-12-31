@@ -1,8 +1,5 @@
 \name{frailtyHL}
 \alias{frailtyHL}
-\alias{print.frailtyHL}
-\alias{summary.frailtyHL}
-\alias{print.summary.frailtyHL}
 %- Also NEED an '\alias' for EACH other topic documented here.
 \title{Fitting Frailty Models using H-likelihood Approach}
 \description{
@@ -16,38 +13,28 @@ giving a statistically efficient estimation in frailty models (Ha, Lee and Song,
 frailtyHL(formula, data, weights, subset, na.action, RandDist = "Normal", 
 mord = 0, dord = 1, Maxiter = 200, convergence = 10^-6, varfixed = FALSE, 
 varinit = c(0.163), varnonneg = FALSE)
-
-\method{summary}{frailtyHL}(object, conf.int = 0.95, ...)
-
-\method{print}{frailtyHL}(x, ...)
-
-\method{print}{summary.frailtyHL}(x, ...)
 }
 \arguments{
-  \item{formula}{A formula object, with the response on the left of a ~ operator, and the terms for
-the fixed and random effects on the right. e.g. formula=Surv(time,status)~x+(1|id),
+  \item{formula}{A formula object, with the response on the left of a \code{~} operator, and the terms for
+the fixed and random effects on the right. e.g. \code{formula = Surv(time, status) ~ x + (1 | id)},
 time : survival time, status : censoring indicator having 1 (0) for uncensored
 (censored) observation, x : fixed covariate, id : random effect.
-A \code{strata()} term may be included in the formula to fit stratified frailty models,
-allowing a separate baseline hazard function for each stratum.}
+A \code{strata()} term may be included in the formula to fit multi-event frailty models,
+allowing event-specific baseline hazard functions and regression coefficients.}
   \item{data}{Dataframe for formulaMain.}
   \item{weights}{Vector of case weights.}
   \item{subset}{Expression indicating which subset of the rows of data should be used in the fit.
 All observations are included by default.}
   \item{na.action}{A missing-data filter function.}
   \item{RandDist}{Distribution for random effect ("Normal" or "Gamma").}
-  \item{mord}{The order of Laplce approximation to fit the mean parameters (0 or 1); default=0.}
+  \item{mord}{The order of Laplace approximation to fit the mean parameters (0 or 1); default=0.}
   \item{dord}{The order of Laplace approximation to fit the dispersion components (1 or 2);
 default=1.}
   \item{Maxiter}{The maximum number of iterations; default=200.}
   \item{convergence}{Specify the convergence criterion, the default is 1e-6.}
   \item{varfixed}{Logical value: if TRUE (FALSE), the value of one or more of the variance terms for the frailties is fixed (estimated).}
-  \item{varinit}{Starting values for frailties, the default is 0.1.} 
+  \item{varinit}{Starting values for frailties, the default is c(0.163).} 
   \item{varnonneg}{Logical value: if TRUE (FALSE), gives zero (NaN) SE for random effects when they are estimated by zeros}
-  \item{object}{A fitted object of class \code{"frailtyHL"}.}
-  \item{conf.int}{Confidence level for intervals in \code{summary.frailtyHL}; default=0.95.}
-  \item{x}{A fitted object of class \code{"frailtyHL"} or \code{"summary.frailtyHL"}.}
-  \item{...}{Further arguments passed to or from other methods.}
 }
 \details{frailtyHL package produces estimates of fixed effects and frailty parameters as well as their standard
 errors. Also, frailtyHL makes it possible to fit models where the frailty distribution is normal and

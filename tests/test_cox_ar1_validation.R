@@ -156,6 +156,6 @@ capture.output({
   summary(f_cr)
 })
 capture.output(sm_cox <- summary(f_ar0))
-stopifnot(inherits(f_ar0, "frailtyHL"), inherits(sm_cox, "summary.frailtyHL"), inherits(summary.frailtyHL(f_ar0), "summary.frailtyHL"))
+stopifnot(inherits(f_ar0, "frailtyHL"), inherits(sm_cox, "summary.frailtyHL"), inherits(summary(f_ar0), "summary.frailtyHL"))
 
 cat("COX AR1 AND INPUT VALIDATION TESTS PASS\n")

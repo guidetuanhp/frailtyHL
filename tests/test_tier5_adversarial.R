@@ -22,6 +22,12 @@ with_exact_deriv <- function(val, expr) {
   force(expr)
 }
 
+with_ipcw_left <- function(val, expr) {
+  old <- options(frailtyHL.ipcw.left = val)
+  on.exit(options(old), add = TRUE)
+  force(expr)
+}
+
 data(kidney, package = "frailtyHL")
 data(cgd, package = "frailtyHL")
 data(ren, package = "frailtyHL")
@@ -181,11 +187,11 @@ tc_sh <- round(rexp(N_sh, 0.25), 1)
 tm_sh <- round(pmin(t1_sh, t2_sh, tc_sh), 1) + 0.1
 st_sh <- ifelse(pmin(t1_sh, t2_sh, tc_sh) == tc_sh, 0L, ifelse(t1_sh <= t2_sh, 1L, 2L))
 df_sh <- data.frame(id = cl_sh, time = tm_sh, status = st_sh, x1 = x1_sh, x2 = x2_sh)
-invisible(capture.output(f_sh2 <- with_exact_deriv(TRUE, hlike.frailty(
+invisible(capture.output(f_sh2 <- with_exact_deriv(TRUE, with_ipcw_left(TRUE, hlike.frailty(
   CmpRsk(time, status) ~ x1 + x2 + cluster(id), df_sh,
   list(beta = matrix(0, 2, 1), theta = matrix(0.4, 1, 1), v = matrix(0, q_sh, 1)),
-  order = 2, frailty.cov = "none", subHazard = TRUE, ipcw.left = TRUE, TOL = 1e-11
-))))
+  order = 2, frailty.cov = "none", subHazard = TRUE, TOL = 1e-11
+)))))
 stopifnot(f_sh2$converge == 1L, f_sh2$theta$Estimate[1L] > 0.1, is.finite(f_sh2$s_bv))
 
 df_m3 <- transform(df_sh, status = ifelse(status == 0L, 0L, ((seq_len(N_sh) - 1L) %% 3L) + 1L))
@@ -604,9 +610,9 @@ invisible(capture.output({
     id = factor(rep(1:20, each = 4L))
   )
   options(na.action = "na.exclude")
-  f_ipcw <- with_exact_deriv(TRUE, suppressWarnings(hlike.frailty(CmpRsk(time, status) ~ x1 + cluster(id), data = df_ipcw,
+  f_ipcw <- with_exact_deriv(TRUE, with_ipcw_left(TRUE, suppressWarnings(hlike.frailty(CmpRsk(time, status) ~ x1 + cluster(id), data = df_ipcw,
     inits = list(beta = 0, theta = matrix(0.2, 1, 1), v = matrix(0, 20, 1)),
-    order = 1, frailty.cov = "none", subHazard = TRUE, ipcw.left = TRUE, MAX.ITER = 25)))
+    order = 1, frailty.cov = "none", subHazard = TRUE, MAX.ITER = 25))))
   options(na.action = old_na_t5)
   stopifnot(all(is.finite(f_ipcw$beta$Estimate)))
 
@@ -650,11 +656,11 @@ df_b1 <- data.frame(
 for (ip_l in c(FALSE, TRUE)) {
   w_b1 <- character(0)
   withCallingHandlers(
-    invisible(capture.output(f_b1 <- hlike.frailty(
+    invisible(capture.output(f_b1 <- with_ipcw_left(ip_l, hlike.frailty(
       CmpRsk(time, status) ~ x1 + cluster(id), data = df_b1,
       inits = list(beta = 0, theta = matrix(0.2, 1L, 1L), v = matrix(0, 4L, 1L)),
-      order = 1L, frailty.cov = "none", subHazard = TRUE, ipcw.left = ip_l, MAX.ITER = 25L
-    ))),
+      order = 1L, frailty.cov = "none", subHazard = TRUE, MAX.ITER = 25L
+    )))),
     warning = function(w) { w_b1 <<- c(w_b1, conditionMessage(w)); invokeRestart("muffleWarning") }
   )
   stopifnot(

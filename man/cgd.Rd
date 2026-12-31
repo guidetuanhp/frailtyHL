@@ -22,11 +22,11 @@ study.}
     \item{\code{height}}{Height of each patient at study entry, in cm}
     \item{\code{weight}}{Weight of each patient at study entry, in kg}
     \item{\code{inherit}}{Pattern of inheritance (autosomal recessive, X-linked)}
-    \item{\code{steroids}}{Using corticosteroids at times of study centry(1=Yes, 0=No)}
+    \item{\code{steroids}}{Using corticosteroids at times of study entry(1=Yes, 0=No)}
     \item{\code{propylac}}{Using prophylactic antibiotics at time of study entry(1=Yes, 0=No)}
     \item{\code{hos.cat}}{A categorization of the hospital region into 4 groups}
     \item{\code{tstart}}{Start of each time interval}
-    \item{\code{enum}}{Sequence number. For each patient, the infection records are in sequnce number order}
+    \item{\code{enum}}{Sequence number. For each patient, the infection records are in sequence number order}
     \item{\code{tstop}}{End of each time interval}
     \item{\code{status}}{Censoring indicator (1=uncensored, 0=censored)}
   }
@@ -35,7 +35,7 @@ study.}
 Fleming, T. R. and Harrington, D. R. (1991). Counting processes and survival analysis. Wiley:
 New York.
 
-Therneasu, T. (2012). survival: survival analysis, including penalised likelihood. http://CRAN.Rproject.
-org/package=survival. R pakcage version 2.36-14.
+Therneau, T. M. (2026). A Package for Survival Analysis in R. R package version 3.8-13.
+\url{https://CRAN.R-project.org/package=survival}.
 }
 

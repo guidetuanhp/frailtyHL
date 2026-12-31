@@ -62,6 +62,12 @@ with_exact_deriv <- function(val, expr) {
   force(expr)
 }
 
+with_ipcw_left <- function(val, expr) {
+  old <- options(frailtyHL.ipcw.left = val)
+  on.exit(options(old), add = TRUE)
+  force(expr)
+}
+
 old_opt <- getOption("frailtyHL.exact.deriv")
 on.exit(options(frailtyHL.exact.deriv = old_opt), add = TRUE)
 options(frailtyHL.exact.deriv = NULL)
@@ -125,7 +131,7 @@ for (bad in list(NA, "yes", c(TRUE, FALSE))) {
   assert_err_pat(with_exact_deriv(bad, jmfit(list(jm_l, jm_s), list(renal, renal_s))), "exact\\.deriv")
 }
 
-# 3. ipcw.left = TRUE/FALSE parity with cmprsk::crr on tied censoring/failure times (ISS-M22-006)
+# 3. options(frailtyHL.ipcw.left = TRUE/FALSE) parity with cmprsk::crr on tied censoring/failure times (ISS-M22-006)
 df_tie <- data.frame(
   id = rep(1:10, each = 3L),
   time = c(1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 1, 2, 3, 4, 5, 2, 3, 4, 5, 6, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10),
@@ -135,8 +141,8 @@ df_tie <- data.frame(
 )
 inits_tie <- list(beta = matrix(0, 2, 1), theta = matrix(0.2, 1, 1), v = matrix(0, 10, 1))
 invisible(capture.output({
-  sh_f <- hlike.frailty(CmpRsk(time, status) ~ x1 + x2 + cluster(id), data = df_tie, inits = inits_tie, subHazard = TRUE, ipcw.left = FALSE, MAX.ITER = 20)
-  sh_t <- hlike.frailty(CmpRsk(time, status) ~ x1 + x2 + cluster(id), data = df_tie, inits = inits_tie, subHazard = TRUE, ipcw.left = TRUE, MAX.ITER = 20)
+  sh_f <- with_ipcw_left(FALSE, hlike.frailty(CmpRsk(time, status) ~ x1 + x2 + cluster(id), data = df_tie, inits = inits_tie, subHazard = TRUE, MAX.ITER = 20))
+  sh_t <- with_ipcw_left(TRUE, hlike.frailty(CmpRsk(time, status) ~ x1 + x2 + cluster(id), data = df_tie, inits = inits_tie, subHazard = TRUE, MAX.ITER = 20))
 }))
 stopifnot(abs(sh_f$h1 - sh_t$h1) > 1e-3, abs(sh_f$loglik.noFrailty - sh_t$loglik.noFrailty) > 1e-3)
 
@@ -155,7 +161,7 @@ stopifnot(
   abs(as.numeric(null_tie[[2L]]) - as.numeric(crr_ref$loglik)) <= 1e-11,
   max(abs(as.numeric(null_tie[[1L]]) - as.numeric(crr_ref$coef))) <= 1e-9
 )
-assert_err_pat(hlike.frailty(CmpRsk(time, status) ~ x1 + cluster(id), df_tie, inits_tie, subHazard = TRUE, ipcw.left = NA), "ipcw\\.left")
+assert_err_pat(with_ipcw_left(NA, hlike.frailty(CmpRsk(time, status) ~ x1 + cluster(id), df_tie, inits_tie, subHazard = TRUE)), "ipcw\\.left")
 
 # 3b. Subhazard failcode / integer subHazard Type 2 parity & validation
 df_tie$status_2 <- ifelse(df_tie$status == 2L, 1L, 2L * df_tie$status)

@@ -4,7 +4,7 @@ This compendium documents all verified errata in the reference monograph
 (Ha, I. D., Jeong, J. and Lee, Y., 2017, *Statistical Modelling of Survival Data
 with Random Effects: H-Likelihood Approach*, Springer), supporting articles,
 and historical `frailtyHL` documentation, together with the `v2.4` policy for
-optional exact-derivative (`options(frailtyHL.exact.deriv = TRUE)`) and tie-handling (`ipcw.left`) modes.
+optional exact-derivative (`options(frailtyHL.exact.deriv = TRUE)`) and tie-handling (`options(frailtyHL.ipcw.left = TRUE)`) modes.
 
 ---
 
@@ -132,12 +132,12 @@ Ha, Christian, Jeong, Park & Lee (2016a, *SMMR* 25:2488-2505), and Monograph Ch.
 
 ---
 
-## 6. Group A Policy: `frailtyHL.exact.deriv`, `ipcw.left`, and Tier 3 Conventions (`v2.4`)
+## 6. Group A Policy: `frailtyHL.exact.deriv`, `frailtyHL.ipcw.left`, and Tier 3 Conventions (`v2.4`)
 
 In `v2.4`, point estimates and likelihoods match the `v2.3` monograph
 tables by default (`getOption("frailtyHL.exact.deriv", FALSE)`,
-`ipcw.left = FALSE`), while exposing opt-in controls for exact first-principles
-derivatives (`options(frailtyHL.exact.deriv = TRUE)`) and left-continuous Fine-Gray censoring weights:
+`getOption("frailtyHL.ipcw.left", FALSE)`), while exposing opt-in controls for exact first-principles
+derivatives (`options(frailtyHL.exact.deriv = TRUE)`) and left-continuous Fine-Gray censoring weights (`options(frailtyHL.ipcw.left = TRUE)`):
 
 - **`ISS-M1-001` (`frailtyHL`, `frailtyHL.exact.deriv`):** `RandDist = "Gamma", mord = 1`
   omits implicit `dQ/dbeta` in `ad1` when `options(frailtyHL.exact.deriv = FALSE)` (matching Section
@@ -151,9 +151,9 @@ derivatives (`options(frailtyHL.exact.deriv = TRUE)`) and left-continuous Fine-G
   `renal` `jmfit2` stops at `gamma = -15.25595` with `|grad(p_tau)|_inf = 4.04145`);
   `options(frailtyHL.exact.deriv = TRUE)` evaluates `dW_surv^*/dgamma_k` and implicit `dtau/dpsi`,
   converging on `renal` to `gamma = -15.70112` with `|grad(p_tau)|_inf = 2.82e-7`.
-- **`ISS-M22-006` (`hlike.frailty`, `ipcw.left`):** `ipcw.left = FALSE` uses
-  right-continuous `G(t)` (Monograph Eq. 6.41); `ipcw.left = TRUE` uses
-  left-continuous `G(t-)` for exact tie parity with `cmprsk::crr` (`<= 1e-12`).
+- **`ISS-M22-006` (`hlike.frailty`, `frailtyHL.ipcw.left`):** `options(frailtyHL.ipcw.left = FALSE)`
+  (default) uses right-continuous `G(t)` (Monograph Eq. 6.41); `options(frailtyHL.ipcw.left = TRUE)`
+  uses left-continuous `G(t-)` for exact tie parity with `cmprsk::crr` (`<= 1e-12`).
 - **Tier 3 Documented Conventions:** `ISS-M21-007` (Normal `se_lam` fixed-`beta`
   Eq. 5.15; AR(1) dispersion SEs omitted), `ISS-M22-009` (`hlike.frailty` return
   schema), `ISS-M23-002` (`mlmfit` `D.Est` point estimates and `mord = 0` vs `1`

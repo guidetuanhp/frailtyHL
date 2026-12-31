@@ -33,3 +33,5 @@
 ^.*\.html$
 ^.*\.pdf$
 ^.*\.zip$
+^tools$
+^tools/.*

@@ -1,24 +1,15 @@
 \name{hlike.frailty}
 \alias{hlike.frailty}
-\alias{print.hlike}
-\alias{summary.hlike}
-\alias{print.summary.hlike}
 %- Also NEED an '\alias' for EACH other topic documented here.
-\title{Competing Risk Frialty Models using H-Likelihood}
-\description{Perform hierarchical likelihood estimation of the univariate frailty model, cause-specific frailty
-model and subhazard frailty model. Assuming either a univariate normal or multivariate
+\title{Competing Risk Frailty Models using H-Likelihood}
+\description{This performs hierarchical likelihood estimation of the univariate frailty model, cause-specific frailty
+model and subhazard frailty model. It assumes either a univariate normal or multivariate
 normal distribution for the random effects V, where different covariance structures can be
 assumed for the multivariate normal distribution.
 }
 \usage{
 hlike.frailty(formula, data, inits, order = 1, frailty.cov = "none", subHazard = FALSE, 
-failcode = 1, alpha = 0.05, MAX.ITER = 100, TOL = 1e-06, ipcw.left = FALSE)
-
-\method{print}{hlike}(x, digits = 4L, ...)
-
-\method{summary}{hlike}(object, ...)
-
-\method{print}{summary.hlike}(x, digits = 4L, ...)
+failcode = 1, alpha = 0.05, MAX.ITER = 100, TOL = 1e-06)
 }
 %- maybe also 'usage' for other objects documented here.
 \arguments{
@@ -39,9 +30,4 @@ normal distribution; "none" indicates univariate normal distribution}
   \item{alpha}{numeric, 100(1-alpha) percent confidence intervals}
   \item{MAX.ITER}{numeric, maximum number of iterations}
   \item{TOL}{numeric, tolerance limit}
-  \item{ipcw.left}{logical, if TRUE uses left-continuous IPCW censoring weights; default=FALSE}
-  \item{x}{a fitted object of class \code{"hlike"} or \code{"summary.hlike"}}
-  \item{object}{a fitted object of class \code{"hlike"}}
-  \item{digits}{numeric, number of digits for printing; default=4}
-  \item{...}{further arguments passed to or from other methods}
 }

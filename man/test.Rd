@@ -4,7 +4,7 @@
 \title{Simulated data with clustered competing risks}
 \description{
 A data set for the cause-specific hazard frailty model assuming a bivariate normal
-distribution is generated using a technique similar to Beyersmann et al. (2009) and
+distribution is generated using a technique similar to Beyersmann et al. (2007) and
 Christian et al. (2016). Let there be two event types, Types 1 and 2, as well as
 independent censoring. Consider a sample size n = 100 with (q, ni) = (50, 3).
 Here, q is the number of clusters and ni is the cluster size.
@@ -25,16 +25,16 @@ with 25.2\% censoring, the proportions of Type 1 and Type 2 events are 53.2\% an
     \item{\code{time}}{Time to event}
     \item{\code{status}}{Event indicator(2=Type 2 event, 1=Type 1 event, 0=censored)}
     \item{\code{x1}}{A covariate from standard normal distribution}
-    \item{\code{x2}}{A covariate from Bernoulli normal distribution}
+    \item{\code{x2}}{A covariate from Bernoulli distribution}
   }
 }
 \references{
 Beyersmann, J., Dettenkofer, M., Bertz, H. and Schumacher, M. (2007). A competing risks analysis of bloodstream infection after stem-cell
-transplantation using subdistribution hazardsa and cause-specific hazards. Statistics in Medicine, 26, 5360-5369.
+transplantation using subdistribution hazards and cause-specific hazards. Statistics in Medicine, 26, 5360-5369.
 
 Christian, N. J., Ha, I. D. and Jeong, J. H. (2016). Hierarchical likelihood inference on clustered competing risks data. Statistics in Medicine, 35, 251-267.
 
-Ha, I. D., Jeong, J. H. and Lee, Y. (2017). Statistical modelling of survival data with
-random effects: h-likelihood approach. Springer, in press.
+Ha, I. D., Jeong, J.-H. and Lee, Y. (2017). Statistical modelling of survival data with
+random effects: h-likelihood approach. Springer.
 }
 

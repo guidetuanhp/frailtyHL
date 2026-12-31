@@ -6,7 +6,7 @@ importFrom("Matrix", "drop0", "t")
 importFrom("survival", "coxph", "strata", "untangle.specials")
 importFrom("cmprsk", "crr")
 export("frailtyHL", "jointmodeling", "hlike.frailty", "jmfit",
-       "frailty.vs", "mlmfit", "CmpRsk", "summary.frailtyHL")
+       "frailty.vs", "mlmfit", "CmpRsk")
 S3method(print, frailtyHL)
 S3method(summary, frailtyHL)
 S3method(print, summary.frailtyHL)

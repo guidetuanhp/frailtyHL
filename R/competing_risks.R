@@ -59,10 +59,10 @@ fhl_normalize_cluster_calls <- function(formula) {
 
 hlike.frailty <- function(
   formula, data, inits, order = 1, frailty.cov = "none",
-  subHazard = FALSE, failcode = 1, alpha = .05, MAX.ITER = 100, TOL = 1E-6,
-  ipcw.left = FALSE
+  subHazard = FALSE, failcode = 1, alpha = .05, MAX.ITER = 100, TOL = 1E-6
 ) {
   exact.deriv <- getOption("frailtyHL.exact.deriv", FALSE)
+  ipcw.left <- getOption("frailtyHL.ipcw.left", FALSE)
   if (missing(formula) || !inherits(formula, "formula") || length(formula) < 3L) {
     stop("Invalid formula")
   }

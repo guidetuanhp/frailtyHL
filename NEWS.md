@@ -41,9 +41,9 @@
   `hlike.frailty()`, and `jmfit()`. The default `FALSE` preserves published
   Ha, Jeong & Lee (2017) monograph point estimates; setting `TRUE` enables
   exact implicit profile/PREML dispersion derivatives.
-* Added `ipcw.left = FALSE` to `hlike.frailty()`. The default `FALSE` preserves
-  right-continuous `G(t)` IPCW weights, while `TRUE` selects left-continuous
-  `G(t-)` for tie parity with `cmprsk::crr`.
+* Added `options(frailtyHL.ipcw.left = TRUE)` support in `hlike.frailty()`. The
+  default `FALSE` preserves right-continuous `G(t)` IPCW weights, while `TRUE`
+  selects left-continuous `G(t-)` for tie parity with `cmprsk::crr`.
 * Added first-order Laplace `HL(1,1)` (`mord = 1`) estimation with a two-level
   Schur solver in `mlmfit()`.
 

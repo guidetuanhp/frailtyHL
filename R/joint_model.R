@@ -123,20 +123,20 @@ fhl_resolve_bivariate_jm <- function(jm1, data, jm2, data2, fn_name = "jmfit") {
 # ------------------------------------------------------------------------------
 # Joint Modeling Dispatcher (jmfit)
 # ------------------------------------------------------------------------------
-jmfit <- function(jm1, data, jm2 = NULL, data2 = NULL, Maxiter = 200) {
+jmfit <- function(jm1, data1, jm2 = NULL, data2 = NULL, Maxiter = 200) {
   Maxiter <- fhl_validate_jm_maxiter(Maxiter)
   exact.deriv <- fhl_validate_exact_deriv(getOption("frailtyHL.exact.deriv", FALSE))
   if (is.null(jm2)) {
-    if (!is.list(data) || is.data.frame(data) || length(data) < 2L ||
-        !is.data.frame(data[[1L]]) || !is.data.frame(data[[2L]])) {
-      stop("For jmfit2/jmfit3, 'data' must be a list of two data.frames: list(data_conti, data_surv)")
+    if (!is.list(data1) || is.data.frame(data1) || length(data1) < 2L ||
+        !is.data.frame(data1[[1L]]) || !is.data.frame(data1[[2L]])) {
+      stop("For jmfit2/jmfit3, 'data1' must be a list of two data.frames: list(data_conti, data_surv)")
     }
     kkk <- length(jm1)
-    if (kkk == 2L) return(jmfit2(jm1[[1L]], jm1[[2L]], data[[1L]], data[[2L]], Maxiter, exact.deriv = exact.deriv))
-    if (kkk == 3L) return(jmfit3(jm1[[1L]], jm1[[2L]], jm1[[3L]], data[[1L]], data[[2L]], Maxiter, exact.deriv = exact.deriv))
+    if (kkk == 2L) return(jmfit2(jm1[[1L]], jm1[[2L]], data1[[1L]], data1[[2L]], Maxiter, exact.deriv = exact.deriv))
+    if (kkk == 3L) return(jmfit3(jm1[[1L]], jm1[[2L]], jm1[[3L]], data1[[1L]], data1[[2L]], Maxiter, exact.deriv = exact.deriv))
     stop("Unsupported number of joint-modeling components in 'jm1'")
   }
-  biv <- fhl_resolve_bivariate_jm(jm1, data, jm2, data2, fn_name = "jmfit")
+  biv <- fhl_resolve_bivariate_jm(jm1, data1, jm2, data2, fn_name = "jmfit")
   if (!is.null(biv)) {
     if (identical(attr(biv$jm1, "RespDist", exact = TRUE), "AFT") &&
         identical(attr(biv$jm2, "RespDist", exact = TRUE), "AFT")) {
